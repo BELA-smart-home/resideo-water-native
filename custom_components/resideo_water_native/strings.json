@@ -1,0 +1,48 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Resideo L5 water monitoring",
+        "menu_options": {
+          "account": "Resideo account",
+          "browser": "Browser sign-in"
+        }
+      },
+      "account": {
+        "title": "Sign in to Resideo",
+        "description": "Use your normal Resideo app account. The password is not saved.",
+        "data": {
+          "username": "Email",
+          "password": "Password",
+          "country": "Country code"
+        }
+      },
+      "browser": {
+        "title": "Sign in using a browser",
+        "description": "Open [Resideo sign-in]({login_url}), sign in, and paste the complete final redirect URL. Enter it only here in Home Assistant.",
+        "data": {
+          "redirect_url": "Redirect URL"
+        }
+      },
+      "choose": {
+        "title": "Select one L5 valve",
+        "description": "Select the intended home and valve. This integration does not operate the valve.",
+        "data": {
+          "device": "Location / valve"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Sign-in rejected. Try browser sign-in if needed.",
+      "invalid_callback": "Invalid or mismatched redirect URL.",
+      "rate_limited": "Resideo is rate limiting requests. Wait before retrying.",
+      "cannot_connect": "Could not read or uniquely identify the L5."
+    },
+    "abort": {
+      "no_l5": "No L5 valves found in this account.",
+      "already_configured": "This L5 is already configured.",
+      "wrong_device": "Select the same L5 as before.",
+      "reauth_successful": "Sign-in updated."
+    }
+  }
+}

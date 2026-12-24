@@ -1,0 +1,1 @@
+"""Vendored Resideo authentication (MIT)."""

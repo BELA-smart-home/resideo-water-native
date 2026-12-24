@@ -1,0 +1,48 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Resideo L5 vandens apsauga",
+        "menu_options": {
+          "account": "Resideo paskyra",
+          "browser": "Prisijungimas naršyklėje"
+        }
+      },
+      "account": {
+        "title": "Prisijunkite prie Resideo",
+        "description": "Naudokite įprastą Resideo programėlės paskyrą. Slaptažodis nesaugomas.",
+        "data": {
+          "username": "El. paštas",
+          "password": "Slaptažodis",
+          "country": "Šalies kodas"
+        }
+      },
+      "browser": {
+        "title": "Prisijungimas naršyklėje",
+        "description": "Atidarykite [Resideo prisijungimą]({login_url}), prisijunkite ir čia įklijuokite visą galutinį peradresavimo adresą. Įveskite jį tik Home Assistant.",
+        "data": {
+          "redirect_url": "Peradresavimo adresas"
+        }
+      },
+      "choose": {
+        "title": "Pasirinkite vieną L5 vožtuvą",
+        "description": "Pasirinkite tinkamus namus ir vožtuvą. Integracija vožtuvo nevaldo.",
+        "data": {
+          "device": "Vieta / vožtuvas"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Prisijungimas atmestas. Prireikus naudokite naršyklę.",
+      "invalid_callback": "Netinkamas peradresavimo adresas.",
+      "rate_limited": "Resideo laikinai riboja užklausas. Palaukite.",
+      "cannot_connect": "Nepavyko nuskaityti ar vienareikšmiškai rasti L5."
+    },
+    "abort": {
+      "no_l5": "Paskyroje L5 nerasta.",
+      "already_configured": "Šis L5 jau pridėtas.",
+      "wrong_device": "Pasirinkite tą patį L5 kaip anksčiau.",
+      "reauth_successful": "Prisijungimas atnaujintas."
+    }
+  }
+}

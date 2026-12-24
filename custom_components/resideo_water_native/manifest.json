@@ -1,0 +1,12 @@
+{
+  "domain": "resideo_water_native",
+  "name": "Resideo Water Native (L5, read-only)",
+  "version": "0.1.0",
+  "config_flow": true,
+  "documentation": "https://github.com/BELA-smart-home/resideo-water-native",
+  "codeowners": [],
+  "integration_type": "device",
+  "iot_class": "cloud_polling",
+  "requirements": [],
+  "issue_tracker": "https://github.com/BELA-smart-home/resideo-water-native/issues"
+}

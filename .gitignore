@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.env
+.env.*
+*.log
+*.apk
+*.zip
+.storage/
+secrets.yaml
