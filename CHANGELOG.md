@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.2.0-beta.1 — unreleased
+
+- Experimental native HA valve control, disabled by default; opening requires a separate option.
+- Fresh selected-device checks, dry-state guard for opening, serialized commands and limited read-back.
+- No application-level write retries or changes to leak-protection settings.
+- 24 offline protocol tests pass; no physical valve movement or live HA validation yet.
+
 ## v0.1.0 — 2026-12-24
 
 - Initial experimental read-only L5 release.

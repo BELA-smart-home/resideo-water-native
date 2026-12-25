@@ -1,7 +1,7 @@
 {
   "domain": "resideo_water_native",
-  "name": "Resideo Water Native (L5, read-only)",
-  "version": "0.1.0",
+  "name": "Resideo Water Native (L5, experimental)",
+  "version": "0.2.0-beta.1",
   "config_flow": true,
   "documentation": "https://github.com/BELA-smart-home/resideo-water-native",
   "codeowners": [],

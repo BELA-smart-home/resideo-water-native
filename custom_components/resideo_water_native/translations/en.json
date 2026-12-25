@@ -44,5 +44,16 @@
       "wrong_device": "Select the same L5 as before.",
       "reauth_successful": "Sign-in updated."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Experimental valve control",
+        "description": "The valve control entity is disabled by default. Enable opening only for supervised testing after checking that there is no leak. Do not use for automatic reopening.",
+        "data": {
+          "allow_open": "Allow valve opening (experimental)"
+        }
+      }
+    }
   }
 }

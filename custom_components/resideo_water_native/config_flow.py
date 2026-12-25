@@ -1,6 +1,7 @@
 """Select exactly one L5 from the user's account; no password is retained."""
 import voluptuous as vol
 from homeassistant import config_entries
+from homeassistant.core import callback
 from homeassistant.helpers import selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
@@ -14,6 +15,11 @@ PASSWORD = selector.TextSelector(selector.TextSelectorConfig(type=selector.TextS
 
 class WaterFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry):
+        return WaterOptions()
 
     def __init__(self):
         self.auth = None
@@ -108,3 +114,15 @@ class WaterFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_reauth(self, entry_data):
         self.country = entry_data.get("country")
         return await self.async_step_user()
+
+
+class WaterOptions(config_entries.OptionsFlowWithReload):
+    async def async_step_init(self, user_input=None):
+        if user_input is not None:
+            return self.async_create_entry(title="", data=user_input)
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema({
+                vol.Required("allow_open", default=self.config_entry.options.get("allow_open", False)): bool,
+            }),
+        )

@@ -1,6 +1,7 @@
-"""Read-only L5 discovery and polling. No device commands."""
+"""L5 discovery, monitoring, and experimental explicit state commands."""
 from __future__ import annotations
 
+import asyncio
 import json
 from datetime import UTC, datetime
 from math import isfinite
@@ -10,7 +11,7 @@ from uuid import uuid4
 import aiohttp
 
 from .protocol.auth import ResideoAuth, TIMEOUT, USER_AGENT, retry_seconds
-from .protocol.errors import AuthenticationError, CannotConnect, InvalidResponse
+from .protocol.errors import AuthenticationError, CannotConnect, CommandError, InvalidResponse
 
 APP_SUBSCRIPTION = "8c9485374bab4b1aa4b3555ac2f032c4"
 
@@ -111,22 +112,27 @@ class WaterClient:
     def __init__(self, session, auth: ResideoAuth):
         self.session = session
         self.auth = auth
+        self._command_lock = asyncio.Lock()
+
+    @staticmethod
+    def _headers(token):
+        return {
+            "Authorization": f"Bearer {token}",
+            "Ocp-Apim-Subscription-Key": APP_SUBSCRIPTION,
+            "ActivityId": str(uuid4()),
+            "AppVer": "6.21.2",
+            "User-Agent": USER_AGENT,
+            "MobileClientTime": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S"),
+            "Accept": "application/json",
+            "Content-Type": "application/json; charset=utf-8",
+        }
 
     async def _get(self, url):
         self.auth.api_limit.check()
         token = await self.auth.access_token()
         for attempt in range(2):
             self.auth.api_limit.check()
-            headers = {
-                "Authorization": f"Bearer {token}",
-                "Ocp-Apim-Subscription-Key": APP_SUBSCRIPTION,
-                "ActivityId": str(uuid4()),
-                "AppVer": "6.21.2",
-                "User-Agent": USER_AGENT,
-                "MobileClientTime": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S"),
-                "Accept": "application/json",
-                "Content-Type": "application/json; charset=utf-8",
-            }
+            headers = self._headers(token)
             try:
                 async with self.session.request("GET", url, headers=headers,
                                                 timeout=TIMEOUT, allow_redirects=False) as response:
@@ -158,3 +164,60 @@ class WaterClient:
 
     async def poll(self, location_id, target):
         return read_states(await self.rows(location_id), target)
+
+
+    async def _send_valve_command(self, target, goal):
+        # The consumer mobile API uses a fixed operation and parameter, not a
+        # generic user-supplied command. Never follow redirects or replay on 401.
+        self.auth.api_limit.check()
+        token = await self.auth.access_token()
+        self.auth.api_limit.check()
+        url = TITAN + "devices/" + quote(target, safe="") + "/control"
+        body = {
+            "operationId": "homes.o.changeValveState",
+            "parameters": [{"id": "homes.p.valveState",
+                            "value": {"open": "Open", "closed": "Close"}[goal]}],
+        }
+        try:
+            async with self.session.request(
+                    "PUT", url, headers=self._headers(token), json=body,
+                    timeout=TIMEOUT, allow_redirects=False) as response:
+                if response.status == 429:
+                    raise self.auth.api_limit.limited(
+                        retry_seconds(response.headers.get("Retry-After")))
+                if response.status in (401, 403):
+                    raise AuthenticationError("Resideo rejected valve command authorization")
+                if not 200 <= response.status < 300:
+                    raise CommandError("Valve command not confirmed; inspect the official app")
+        except (TimeoutError, aiohttp.ClientError):
+            raise CommandError("Valve command outcome unknown; inspect the official app") from None
+
+    async def change_valve(self, location_id, target, goal, *, allow_open=False):
+        """Perform an explicitly requested command; confirm by read-back.
+
+        An API response is not proof of physical movement. Do not retry writes,
+        override leak protection, or open automatically after a close.
+        """
+        if goal not in ("open", "closed"):
+            raise CommandError("Unsupported valve command")
+        if goal == "open" and not allow_open:
+            raise CommandError("Opening is not enabled; use the official app")
+        async with self._command_lock:
+            before = await self.poll(location_id, target)
+            if before.get("online") is not True:
+                raise CommandError("L5 connectivity is not confirmed")
+            if before.get("valve") not in ("open", "closed"):
+                raise CommandError("L5 position is not confirmed stable")
+            if goal == "open" and before.get("leak") is not False:
+                raise CommandError("Opening blocked: a dry L5 state is not confirmed")
+            if before["valve"] == goal:
+                return before
+            await self._send_valve_command(target, goal)
+            for _ in range(4):
+                await asyncio.sleep(3)
+                after = await self.poll(location_id, target)
+                if after.get("online") is not True:
+                    break
+                if after.get("valve") == goal:
+                    return after
+            raise CommandError("Requested position not confirmed; inspect the official app")
