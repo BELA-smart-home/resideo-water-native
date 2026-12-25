@@ -1,4 +1,4 @@
-"""Resideo L5 companion integration — read-only cloud monitoring."""
+"""Resideo L5 companion integration — cloud monitoring with opt-in experimental control."""
 from datetime import timedelta
 import logging
 from weakref import WeakValueDictionary, ref
@@ -13,7 +13,7 @@ from .protocol.auth import ResideoAuth, Token
 from .protocol.errors import AuthenticationError, ResideoError
 
 DOMAIN = "resideo_water_native"
-PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
+PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.VALVE]
 _LOGGER = logging.getLogger(__name__)
 
 

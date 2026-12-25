@@ -44,5 +44,16 @@
       "wrong_device": "Pasirinkite tą patį L5 kaip anksčiau.",
       "reauth_successful": "Prisijungimas atnaujintas."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Eksperimentinis vožtuvo valdymas",
+        "description": "Vožtuvo valdymo objektas išjungtas pagal nutylėjimą. Atidarymą įjunkite tik prižiūrimam bandymui, patikrinę, kad nėra nuotėkio. Nenaudokite automatiniam atidarymui.",
+        "data": {
+          "allow_open": "Leisti atidaryti vožtuvą (eksperimentinis)"
+        }
+      }
+    }
   }
 }
