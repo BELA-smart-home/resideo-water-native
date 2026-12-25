@@ -20,8 +20,7 @@ testing. Separate L1 leak detectors are not yet supported.
 
 **This branch adds experimental valve control.** The command format was
 identified by static interoperability analysis of the Resideo mobile app;
-commands have only been exercised against synthetic responses, not physical
-hardware or a live Home Assistant instance. The control entity is disabled
+both close and open commands have now been successfully tested on one physical Resideo L5 valve. Wider compatibility and long-term reliability remain unverified. The control entity is disabled
 by default; opening additionally requires an explicit integration option.
 No protection settings are changed. Do not rely on this integration as a
 primary flood alarm or safety system. Keep the manufacturer's physical
@@ -139,8 +138,7 @@ python -m unittest discover -s tests -v
 ```
 
 Testing on more devices and documenting the units of the raw diagnostic
-values are welcome contributions. Physical validation of the experimental
-command operation is pending.
+values are welcome contributions. The initial physical close/open test passed; broader hardware validation remains pending.
 
 ## Credits and license
 
